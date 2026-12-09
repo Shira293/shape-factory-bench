@@ -1,22 +1,20 @@
 """Deterministic grid factory. Tick reads previous outputs, routes them, then starts jobs."""
-import json
 import os
 from collections import Counter
-from pathlib import Path
+from task_catalog import ROOT, ADVANCED, load_level
 
-ROOT = Path(__file__).resolve().parent
 LESSON = os.environ.get('FACTORY_LESSON', '')
-if LESSON:
-    basic_levels = json.loads((ROOT/'basic_levels.json').read_text())
-    LEVEL = dict(width=13, height=8, rocks=[], budget=6, max_devices=1,
-                 warmup=8, window=18, windows=2, minimum=3, **basic_levels[LESSON])
-else:
-    LEVEL = json.loads((ROOT/'level.json').read_text())
+LEVEL = load_level(LESSON)
 DIR = {'N':(0,-1),'E':(1,0),'S':(0,1),'W':(-1,0)}
 # price, processing delay; inputs are integral parts, not pre-rendered sprites.
 SPECS = {'belt':(1,1),'turn':(2,1),'cut':(3,1),'red':(4,6),'blue':(4,6),
          'red_fast':(10,2),'blue_fast':(10,2),'fuse':(5,1),'stack':(6,1)}
 DOUBLE = {'fuse','stack'}
+INKS = {'red':'r','blue':'b','cyan':'c','yellow':'y','white':'w'}
+if LESSON in ADVANCED:
+    for color in ('cyan','yellow','white'):
+        SPECS[color] = (4,6)
+        SPECS[color+'_fast'] = (10,2)
 
 def process(kind, parts):
     base = parts[0].split(':')
@@ -36,7 +34,7 @@ def process(kind, parts):
         if kind == 'cut': q=[q[0],'--','--',q[3]]
         elif kind == 'turn': q=q[-1:]+q[:-1]
         else:
-            ink='r' if kind.startswith('red') else 'b'
+            ink=INKS[kind.removesuffix('_fast')]
             q=[piece[0]+ink if piece!='--' else '--' for piece in q]
         result.append(''.join(q))
     return ':'.join(result) if any(q!='--------' for q in result) else None
@@ -114,6 +112,9 @@ class Factory:
                 self.out[p]=(t+SPECS[kind][1],item)
 
     def score(self):
+        return self.cold_test()[0]
+
+    def cold_test(self):
         run=Factory(self.layout)
         warm,span,count=LEVEL['warmup'],LEVEL['window'],LEVEL['windows']
         run.advance(warm+span*count)
@@ -123,10 +124,12 @@ class Factory:
                 bucket=(t-warm-1)//span
                 (good if part==LEVEL['target'] else wrong)[bucket]+=1
         rate=sum(good)/(span*count)
-        return dict(passed=min(good)>=LEVEL['minimum'] and not any(wrong),correct=good,wrong=wrong,
+        score = dict(passed=min(good)>=LEVEL['minimum'] and not any(wrong),correct=good,wrong=wrong,
                     cost=self.cost,devices=len(self.layout),good_per_100_ticks=round(rate*100,3),
                     good_per_100_ticks_per_cost=round(rate*100/self.cost,4) if self.cost else 0,
                     first_good=next((t for t,p in run.deliveries if p==LEVEL['target']),None))
+        sample = run.deliveries[-1] if run.deliveries and run.deliveries[-1][0] > warm else None
+        return score, sample
 
     def status(self):
         return dict(tick=self.tick,cost=self.cost,delivered=dict(Counter(p for _,p in self.deliveries)),

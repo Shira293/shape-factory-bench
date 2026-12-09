@@ -2,6 +2,7 @@ import os,sys,shutil,tempfile,json,subprocess,time
 from datetime import datetime,timezone
 from pathlib import Path
 from engine import ROOT,LESSON
+from task_catalog import ADVANCED, rules_for
 from judge import replay
 from replay_view import write_view
 
@@ -13,14 +14,14 @@ def main():
     pi=ROOT/'node_modules/@earendil-works/pi-coding-agent'
     if not node or not (pi/'dist/bundle/cli.js').is_file():
         sys.exit('Install Node.js >=22.19.0 and run npm ci in the repository root.')
-    run_root=ROOT/'basics'/'runs'/LESSON if LESSON else ROOT/'runs'
+    run_root=ROOT/('advanced' if LESSON in ADVANCED else 'basics')/'runs'/LESSON if LESSON else ROOT/'runs'
     out=run_root/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ');out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as temp:
         env=dict(os.environ,DEEPSEEK_API_KEY=key,PI_OFFLINE='1',PI_CODING_AGENT_DIR=temp,FACTORY_PY=sys.executable,FACTORY_RUN=str(out))
         cmd=[node,str(pi/'dist/bundle/cli.js'),'--mode','json','--no-session','--no-context-files',
              '--no-mcp','--no-extensions','--no-skills','--no-prompt-templates','--no-themes','-e',str(ROOT/'pi-extension.mjs'),
              '--provider','deepseek','--model','deepseek-flash','--thinking','high','--tools','factory',
-             (ROOT/('basics/rules.md' if LESSON else 'agent_rules.md')).read_text('utf8')]
+             rules_for(LESSON)]
         then=time.monotonic()
         try:
             proc=subprocess.run(cmd,cwd=temp,env=env,stdin=subprocess.DEVNULL,capture_output=True,timeout=1800)

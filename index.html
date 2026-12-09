@@ -7,10 +7,11 @@
 <div class="group"><h2>试车</h2><button data-n="1">走 1 拍</button><button data-n="10">走 10 拍</button><button data-n="60">走 60 拍</button><button id="test">冷启动验收</button></div>
 <div class="group"><button id="new">新开一局</button><p id="msg" aria-live="polite"></p></div></section></div></main>
 <script>
+const settings=/*factory-settings*/{width:13,height:8,extra:{}};
 const $=s=>document.querySelector(s),kind=$('#kind'),board=$('#board');
-for(const [k,label] of Object.entries({inspect:'查看格子',belt:'传送带',cut:'切割机',turn:'顺时针旋转机',red:'红色涂装机',blue:'蓝色涂装机',red_fast:'快速红色涂装机',blue_fast:'快速蓝色涂装机',fuse:'同层拼合机',stack:'叠层机',remove:'拆除'})){kind.add(new Option(label,k))}
+for(const [k,label] of Object.entries({inspect:'查看格子',belt:'传送带',cut:'切割机',turn:'顺时针旋转机',red:'红色涂装机',blue:'蓝色涂装机',red_fast:'快速红色涂装机',blue_fast:'快速蓝色涂装机',fuse:'同层拼合机',stack:'叠层机',remove:'拆除',...settings.extra})){kind.add(new Option(label,k))}
 let busy=false;
 async function act(payload){if(busy)return;busy=true;try{const r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw Error(r.status);const x=await r.json();board.src='data:'+x.mime+';base64,'+x.image;await board.decode();$('#msg').textContent=x.message==='OK'?'': '操作未生效，请检查位置和预算。'}catch(e){$('#msg').textContent='连接失败：'+e.message}finally{busy=false}}
-board.onclick=e=>{const rect=board.getBoundingClientRect();const x=Math.floor(((e.clientX-rect.left)*board.naturalWidth/rect.width-42)/54),y=Math.floor(((e.clientY-rect.top)*board.naturalHeight/rect.height-121)/54);if(x<0||x>=13||y<0||y>=8)return;const k=kind.value;act(k==='inspect'?{op:k,x,y}:{op:'edit',edits:[k==='remove'?[x,y,k]:[x,y,k,$('#facing').value]]})};
+board.onclick=e=>{const rect=board.getBoundingClientRect();const x=Math.floor(((e.clientX-rect.left)*board.naturalWidth/rect.width-42)/54),y=Math.floor(((e.clientY-rect.top)*board.naturalHeight/rect.height-121)/54);if(x<0||x>=settings.width||y<0||y>=settings.height)return;const k=kind.value;act(k==='inspect'?{op:k,x,y}:{op:'edit',edits:[k==='remove'?[x,y,k]:[x,y,k,$('#facing').value]]})};
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>act({op:'step',ticks:Number(b.dataset.n)}));$('#test').onclick=()=>act({op:'test'});$('#new').onclick=()=>{if(confirm('清空当前产线？'))act({op:'new'})};act({op:'observe'});
 </script></html>

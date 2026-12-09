@@ -1,0 +1,89 @@
+{
+  "task": "shapez-23",
+  "original": "CcSyCcSy:SyCcSyCc:CcSyCcSy",
+  "local": "SyCcSyCc:CcSyCcSy:SyCcSyCc",
+  "references": {
+    "standard": {
+      "passed": true,
+      "correct": [
+        10,
+        10,
+        10
+      ],
+      "wrong": [
+        0,
+        0,
+        0
+      ],
+      "cost": 74,
+      "devices": 31,
+      "good_per_100_ticks": 16.667,
+      "good_per_100_ticks_per_cost": 0.2252,
+      "first_good": 21
+    },
+    "fast": {
+      "passed": true,
+      "correct": [
+        30,
+        30,
+        30
+      ],
+      "wrong": [
+        0,
+        0,
+        0
+      ],
+      "cost": 110,
+      "devices": 31,
+      "good_per_100_ticks": 50.0,
+      "good_per_100_ticks_per_cost": 0.4545,
+      "first_good": 17
+    }
+  },
+  "negatives": {
+    "wrong_quadrant": {
+      "passed": false,
+      "correct": [
+        0,
+        0,
+        0
+      ],
+      "wrong": [
+        10,
+        10,
+        10
+      ],
+      "cost": 74,
+      "devices": 31,
+      "good_per_100_ticks": 0.0,
+      "good_per_100_ticks_per_cost": 0.0,
+      "first_good": null
+    },
+    "wrong_color": {
+      "passed": false,
+      "correct": [
+        0,
+        0,
+        0
+      ],
+      "wrong": [
+        10,
+        10,
+        10
+      ],
+      "cost": 74,
+      "devices": 31,
+      "good_per_100_ticks": 0.0,
+      "good_per_100_ticks_per_cost": 0.0,
+      "first_good": null
+    }
+  },
+  "sha256": {
+    "levels.json": "790c888e29e48ec3a1866acd100a75e2bc9b95899bbf0837499f14c5d8afa91d",
+    "rules.md": "6f7032747567331b03ba01c2e7c790559aa17c9cb47db1eeaede82bbfce67034",
+    "feedback.md": "fdf39488dd48e798e2b16abf5de760aad56d82433a6d1dd4904f5de8447e2e8e",
+    "shapez-23-standard.json": "dbf5067e3b950eaf0f937c94eea0ae2fd2194ce5cd8a514aa02fd069fc6df05d",
+    "shapez-23-fast.json": "87bdcc07057a9375f1b7f3a78214f7c578311b03c3d035b500534874276253bc"
+  },
+  "rules_sha256": "6fc50aba42f5a7af39932e3dbf4655cdff2f59dc775963254f6144c0a514d0c5"
+}

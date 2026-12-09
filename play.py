@@ -1,9 +1,8 @@
 """Launch a single local, human-playable instance of the same image-only interface."""
-import argparse,json,threading,webbrowser
+import argparse,json,os,threading,webbrowser
 from http.server import BaseHTTPRequestHandler,HTTPServer
 from urllib.parse import urlsplit
-from engine import ROOT,LESSON
-from session import Session
+from task_catalog import ROOT,TASKS,ADVANCED,ORIGINAL,rules_for
 
 class Handler(BaseHTTPRequestHandler):
     def send_body(self,status,mime,data):
@@ -11,9 +10,17 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(data)))
         self.end_headers();self.wfile.write(data)
     def do_GET(self):
-        files={'/':('index.html','text/html'),'/rules':('basics/rules.md' if LESSON else 'agent_rules.md','text/plain')}
-        if self.path not in files:return self.send_error(404)
-        name,mime=files[self.path];self.send_body(200,mime+'; charset=utf-8',(ROOT/name).read_bytes())
+        if self.path=='/rules':
+            return self.send_body(200,'text/plain; charset=utf-8',rules_for(self.server.lesson).encode())
+        if self.path!='/':return self.send_error(404)
+        html=(ROOT/'index.html').read_text('utf8')
+        extra={}
+        if self.server.lesson in ADVANCED:
+            for name,cn in [('cyan','青色'),('yellow','黄色'),('white','白色')]:
+                extra[name]=cn+'涂装机';extra[name+'_fast']='快速'+cn+'涂装机'
+        settings=dict(width=LEVEL['width'],height=LEVEL['height'],extra=extra)
+        html=html.replace('/*factory-settings*/{width:13,height:8,extra:{}}',json.dumps(settings))
+        self.send_body(200,'text/html; charset=utf-8',html.encode())
     def do_POST(self):
         if self.path!='/action':return self.send_error(404)
         origin=self.headers.get('Origin')
@@ -32,9 +39,13 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=0);parser.add_argument('--no-browser',action='store_true')
+    parser.add_argument('--level',choices=TASKS,default=os.environ.get('FACTORY_LESSON') or ORIGINAL)
     args=parser.parse_args()
+    os.environ['FACTORY_LESSON']='' if args.level==ORIGINAL else args.level
+    from engine import LEVEL
+    from session import Session
     with HTTPServer(('127.0.0.1',args.port),Handler) as server:
-        server.game=Session();server.origin=f'http://127.0.0.1:{server.server_port}'
+        server.game=Session();server.lesson=args.level;server.origin=f'http://127.0.0.1:{server.server_port}'
         print(server.origin,flush=True)
         if not args.no_browser:threading.Timer(.3,webbrowser.open,args=(server.origin,)).start()
         try:server.serve_forever()

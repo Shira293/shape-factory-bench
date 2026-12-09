@@ -4,11 +4,12 @@ from engine import Factory,LEVEL
 from render import frame
 
 class Session:
-    def __init__(self):
+    def __init__(self, layer_view=True):
         self.game=Factory();self.closed=False;self.actions=[]
+        self.layer_view = layer_view
 
     def act(self,req):
-        notice='OK';focus=None;report=None
+        notice='OK';focus=None;report=None;sample=None
         if self.closed:notice='Session finished'
         else:
             try:
@@ -21,13 +22,13 @@ class Session:
                     x,y=req['x'],req['y']
                     if type(x)!=int or type(y)!=int or not(0<=x<LEVEL['width'] and 0<=y<LEVEL['height']):raise ValueError()
                     focus=x,y
-                elif op=='test':report=self.game.score()
+                elif op=='test':report,sample=self.game.cold_test()
                 elif op=='submit':self.closed=True
                 elif op!='observe':raise ValueError()
             except (KeyError,TypeError,ValueError):
                 notice='Action rejected; no change'
         self.actions.append({'request':req,'result':notice})
-        img=frame(self.game,focus,report)
+        img=frame(self.game,focus,report,sample,layer_view=self.layer_view)
         return {'message':notice,'mime':'image/png','image':base64.b64encode(img).decode('ascii')}
 
 if __name__=='__main__':

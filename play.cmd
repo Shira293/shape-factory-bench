@@ -18,9 +18,14 @@ if errorlevel 1 (
   if errorlevel 1 goto failed
 )
 echo 1 Belt   2 Cut   3 Rotate   4 Paint   5 Fuse   6 Stack   7 Split Crown
-choice /c 1234567 /n /m "Choose a level [1-7]: "
+echo 8 Shapez 23   9 Shapez 24
+choice /c 123456789 /n /m "Choose a level [1-9]: "
 set "level=%errorlevel%"
-if "%level%"=="7" (
+if "%level%"=="9" (
+  "%game_python%" play.py --level shapez-24
+) else if "%level%"=="8" (
+  "%game_python%" play.py --level shapez-23
+) else if "%level%"=="7" (
   "%game_python%" play.py
 ) else (
   "%game_python%" basics.py play B0%level%

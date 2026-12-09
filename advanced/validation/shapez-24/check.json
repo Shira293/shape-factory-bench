@@ -1,0 +1,89 @@
+{
+  "task": "shapez-24",
+  "original": "CcRcCcRc:RwCwRwCw:Sr--Sw--:CyCyCyCy",
+  "local": "RcCcRcCc:CwRwCwRw:--Sr--Sw:CyCyCyCy",
+  "references": {
+    "standard": {
+      "passed": true,
+      "correct": [
+        10,
+        10,
+        10
+      ],
+      "wrong": [
+        0,
+        0,
+        0
+      ],
+      "cost": 104,
+      "devices": 47,
+      "good_per_100_ticks": 16.667,
+      "good_per_100_ticks_per_cost": 0.1603,
+      "first_good": 27
+    },
+    "fast": {
+      "passed": true,
+      "correct": [
+        30,
+        30,
+        30
+      ],
+      "wrong": [
+        0,
+        0,
+        0
+      ],
+      "cost": 134,
+      "devices": 47,
+      "good_per_100_ticks": 50.0,
+      "good_per_100_ticks_per_cost": 0.3731,
+      "first_good": 23
+    }
+  },
+  "negatives": {
+    "wrong_quadrant": {
+      "passed": false,
+      "correct": [
+        0,
+        0,
+        0
+      ],
+      "wrong": [
+        10,
+        10,
+        10
+      ],
+      "cost": 103,
+      "devices": 47,
+      "good_per_100_ticks": 0.0,
+      "good_per_100_ticks_per_cost": 0.0,
+      "first_good": null
+    },
+    "wrong_color": {
+      "passed": false,
+      "correct": [
+        0,
+        0,
+        0
+      ],
+      "wrong": [
+        10,
+        10,
+        10
+      ],
+      "cost": 104,
+      "devices": 47,
+      "good_per_100_ticks": 0.0,
+      "good_per_100_ticks_per_cost": 0.0,
+      "first_good": null
+    }
+  },
+  "sha256": {
+    "levels.json": "790c888e29e48ec3a1866acd100a75e2bc9b95899bbf0837499f14c5d8afa91d",
+    "rules.md": "6f7032747567331b03ba01c2e7c790559aa17c9cb47db1eeaede82bbfce67034",
+    "feedback.md": "fdf39488dd48e798e2b16abf5de760aad56d82433a6d1dd4904f5de8447e2e8e",
+    "shapez-24-standard.json": "e73608c2ac1b47ae4dc164e6f5983cd0d979e5c0b7349de7165a0963fd9d9be3",
+    "shapez-24-fast.json": "dc5f157d45e960ee71c40d67f18f89f5c70c9f53faea524d4ebd9ae8238a15f4"
+  },
+  "rules_sha256": "6880f41bc4686e01ea0de608eb1fe5259463e5d7eda47f1093bdddd606ef779f"
+}
