@@ -1,0 +1,29 @@
+{
+  "lesson": "B06",
+  "legal_blueprints": 2829,
+  "passing_blueprints": [
+    [
+      7,
+      2,
+      "stack",
+      "W"
+    ]
+  ],
+  "target": "CbCbCbCb:--Rr----",
+  "score": {
+    "passed": true,
+    "correct": [
+      18,
+      18
+    ],
+    "wrong": [
+      0,
+      0
+    ],
+    "cost": 6,
+    "devices": 1,
+    "good_per_100_ticks": 100.0,
+    "good_per_100_ticks_per_cost": 16.6667,
+    "first_good": 2
+  }
+}

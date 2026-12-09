@@ -1,0 +1,38 @@
+"""Image-only interaction protocol; internal layout and judge live on the host."""
+import base64,json,sys
+from engine import Factory,LEVEL
+from render import frame
+
+class Session:
+    def __init__(self):
+        self.game=Factory();self.closed=False;self.actions=[]
+
+    def act(self,req):
+        notice='OK';focus=None;report=None
+        if self.closed:notice='Session finished'
+        else:
+            try:
+                if not isinstance(req,dict):raise ValueError()
+                op=req.get('op')
+                if op=='edit':self.game.edit(req['edits'])
+                elif op=='step':self.game.advance(req['ticks'])
+                elif op=='reset':self.game=Factory()
+                elif op=='inspect':
+                    x,y=req['x'],req['y']
+                    if type(x)!=int or type(y)!=int or not(0<=x<LEVEL['width'] and 0<=y<LEVEL['height']):raise ValueError()
+                    focus=x,y
+                elif op=='test':report=self.game.score()
+                elif op=='submit':self.closed=True
+                elif op!='observe':raise ValueError()
+            except (KeyError,TypeError,ValueError):
+                notice='Action rejected; no change'
+        self.actions.append({'request':req,'result':notice})
+        img=frame(self.game,focus,report)
+        return {'message':notice,'mime':'image/png','image':base64.b64encode(img).decode('ascii')}
+
+if __name__=='__main__':
+    s=Session()
+    for line in sys.stdin:
+        try:req=json.loads(line)
+        except ValueError:req=None
+        print(json.dumps(s.act(req)),flush=True)

@@ -1,0 +1,133 @@
+"""Deterministic grid factory. Tick reads previous outputs, routes them, then starts jobs."""
+import json
+import os
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+LESSON = os.environ.get('FACTORY_LESSON', '')
+if LESSON:
+    basic_levels = json.loads((ROOT/'basic_levels.json').read_text())
+    LEVEL = dict(width=13, height=8, rocks=[], budget=6, max_devices=1,
+                 warmup=8, window=18, windows=2, minimum=3, **basic_levels[LESSON])
+else:
+    LEVEL = json.loads((ROOT/'level.json').read_text())
+DIR = {'N':(0,-1),'E':(1,0),'S':(0,1),'W':(-1,0)}
+# price, processing delay; inputs are integral parts, not pre-rendered sprites.
+SPECS = {'belt':(1,1),'turn':(2,1),'cut':(3,1),'red':(4,6),'blue':(4,6),
+         'red_fast':(10,2),'blue_fast':(10,2),'fuse':(5,1),'stack':(6,1)}
+DOUBLE = {'fuse','stack'}
+
+def process(kind, parts):
+    base = parts[0].split(':')
+    if kind == 'belt':
+        return parts[0]
+    if kind == 'stack':
+        layers = base + parts[1].split(':')
+        return ':'.join(layers) if len(layers)<=4 else None
+    if kind == 'fuse':
+        if len(base)!=1 or ':' in parts[1]: return None
+        pairs = [(base[0][i:i+2],parts[1][i:i+2]) for i in range(0,8,2)]
+        if any(a!='--' and b!='--' for a,b in pairs): return None
+        return ''.join(b if a=='--' else a for a,b in pairs)
+    result = []
+    for layer in base:
+        q=[layer[i:i+2] for i in range(0,8,2)]
+        if kind == 'cut': q=[q[0],'--','--',q[3]]
+        elif kind == 'turn': q=q[-1:]+q[:-1]
+        else:
+            ink='r' if kind.startswith('red') else 'b'
+            q=[piece[0]+ink if piece!='--' else '--' for piece in q]
+        result.append(''.join(q))
+    return ':'.join(result) if any(q!='--------' for q in result) else None
+
+class Factory:
+    def __init__(self,layout=None):
+        self.layout=dict(layout or {})
+        self.sources={(x,y):(direction,part) for x,y,direction,part in LEVEL['sources']}
+        self.hub=tuple(LEVEL['hub'])
+        self.fixed=set(self.sources)|{self.hub}|set(map(tuple,LEVEL['rocks']))
+        self.tick=0
+        self.out={}     # cell -> (earliest transfer tick, part)
+        self.inbox={}   # (cell, port) -> part
+        self.deliveries=[]
+        self.jams=set()
+
+    @property
+    def cost(self): return sum(SPECS[k][0] for k,_ in self.layout.values())
+
+    def blueprint(self):
+        return [[x,y,k,d] for (x,y),(k,d) in sorted(self.layout.items())]
+
+    def edit(self,edits):
+        if not isinstance(edits,list) or len(edits)>104: raise ValueError('Use a list of at most 104 edits')
+        draft=self.layout.copy()
+        for row in edits:
+            if not isinstance(row,list) or len(row) not in (3,4): raise ValueError('Expected [x,y,kind,dir] or [x,y,"remove"]')
+            x,y,k=row[:3]
+            if type(x)!=int or type(y)!=int or not(0<=x<LEVEL['width'] and 0<=y<LEVEL['height']) or (x,y) in self.fixed:
+                raise ValueError(f'Unbuildable cell {(x,y)}')
+            if len(row)==3 and k=='remove': draft.pop((x,y),None)
+            elif len(row)==4 and k in SPECS and row[3] in DIR: draft[x,y]=(k,row[3])
+            else: raise ValueError('Unknown machine or direction')
+        if len(draft)>LEVEL.get('max_devices', LEVEL['width']*LEVEL['height']):
+            raise ValueError('Device limit exceeded')
+        if sum(SPECS[k][0] for k,_ in draft.values())>LEVEL['budget']:raise ValueError('Capital budget exceeded')
+        if draft!=self.layout:self.__init__(draft)
+
+    def advance(self,n):
+        if type(n)!=int or not 0<=n<=500:raise ValueError('ticks must be 0..500')
+        for _ in range(n):
+            self.tick+=1;t=self.tick
+            for p,(_,part) in self.sources.items():
+                self.out.setdefault(p,(t,part))
+            moves=[]
+            for p,(when,part) in sorted(self.out.items()):
+                if when>t:continue
+                direction=self.sources[p][0] if p in self.sources else self.layout[p][1]
+                dx,dy=DIR[direction]; dest=(p[0]+dx,p[1]+dy)
+                if dest==self.hub:
+                    moves.append((p,None,part));continue
+                if dest not in self.layout:continue
+                kind,facing=self.layout[dest];fx,fy=DIR[facing]
+                if kind in DOUBLE:
+                    if (dx,dy)==(fx,fy): port=0
+                    elif (dx,dy)==(-fy,fx):port=1
+                    else:continue
+                else:
+                    if (dx,dy)==(-fx,-fy):continue
+                    port=0
+                key=(dest,port)
+                if key not in self.inbox:
+                    self.inbox[key]=part   # reserve; deterministic coordinate-order arbitration
+                    moves.append((p,key,part))
+            for p,key,part in moves:
+                del self.out[p]
+                if key is None:self.deliveries.append((t,part))
+            self.jams.clear()
+            for p,(kind,_) in self.layout.items():
+                ports=[(p,0),(p,1)] if kind in DOUBLE else [(p,0)]
+                if p in self.out or not all(k in self.inbox for k in ports):continue
+                item=process(kind,[self.inbox[k] for k in ports])
+                if item is None:self.jams.add(p);continue
+                for key in ports:del self.inbox[key]
+                self.out[p]=(t+SPECS[kind][1],item)
+
+    def score(self):
+        run=Factory(self.layout)
+        warm,span,count=LEVEL['warmup'],LEVEL['window'],LEVEL['windows']
+        run.advance(warm+span*count)
+        good=[0]*count;wrong=[0]*count
+        for t,part in run.deliveries:
+            if t>warm:
+                bucket=(t-warm-1)//span
+                (good if part==LEVEL['target'] else wrong)[bucket]+=1
+        rate=sum(good)/(span*count)
+        return dict(passed=min(good)>=LEVEL['minimum'] and not any(wrong),correct=good,wrong=wrong,
+                    cost=self.cost,devices=len(self.layout),good_per_100_ticks=round(rate*100,3),
+                    good_per_100_ticks_per_cost=round(rate*100/self.cost,4) if self.cost else 0,
+                    first_good=next((t for t,p in run.deliveries if p==LEVEL['target']),None))
+
+    def status(self):
+        return dict(tick=self.tick,cost=self.cost,delivered=dict(Counter(p for _,p in self.deliveries)),
+                    jammed=[list(p) for p in sorted(self.jams)],blueprint=self.blueprint())

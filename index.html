@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图形工厂 · 工厂控制台</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101923;color:#eff5fa;font:15px system-ui,"Microsoft YaHei",sans-serif}main{max-width:1160px;margin:30px auto;padding:0 18px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}h1{font-size:24px;margin:0}a{color:#99dbcf}.work{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:20px}section{background:#1d2c39;border-radius:8px;padding:16px}figure{margin:0}img{width:100%;display:block;cursor:crosshair}figcaption,p{color:#b8c8d3;line-height:1.55}label{display:block;margin-bottom:12px}select,button{font:inherit;background:#294050;color:white;border:1px solid #526575;border-radius:5px;padding:7px 10px}select{width:100%;margin-top:4px}button{cursor:pointer;margin:4px 2px}button:hover{background:#365669}button.active{background:#276957}h2{font-size:16px;margin:0 0 8px}.group{border-top:1px solid #40515c;margin-top:14px;padding-top:13px}#msg{min-height:24px;color:#91d8c7}@media(max-width:760px){.work{grid-template-columns:1fr}main{margin:15px auto}}</style>
+<main><header><h1>图形工厂 · 工厂控制台</h1><a href="/rules" target="_blank">关卡与设备说明</a></header><div class="work">
+<figure><img id="board" alt="带坐标、设备和订单的工厂地图"><figcaption>选好设备与出口方向后点击格子放置；查看模式可放大格内零件。编辑会从空流水线重新开始试车。</figcaption></figure>
+<section><h2>建造</h2><label>设备<select id="kind"></select></label><label>出口方向<select id="facing"><option>E</option><option>S</option><option>W</option><option>N</option></select></label>
+<div class="group"><h2>试车</h2><button data-n="1">走 1 拍</button><button data-n="10">走 10 拍</button><button data-n="60">走 60 拍</button><button id="test">冷启动验收</button></div>
+<div class="group"><button id="new">新开一局</button><p id="msg" aria-live="polite"></p></div></section></div></main>
+<script>
+const $=s=>document.querySelector(s),kind=$('#kind'),board=$('#board');
+for(const [k,label] of Object.entries({inspect:'查看格子',belt:'传送带',cut:'切割机',turn:'顺时针旋转机',red:'红色涂装机',blue:'蓝色涂装机',red_fast:'快速红色涂装机',blue_fast:'快速蓝色涂装机',fuse:'同层拼合机',stack:'叠层机',remove:'拆除'})){kind.add(new Option(label,k))}
+let busy=false;
+async function act(payload){if(busy)return;busy=true;try{const r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw Error(r.status);const x=await r.json();board.src='data:'+x.mime+';base64,'+x.image;await board.decode();$('#msg').textContent=x.message==='OK'?'': '操作未生效，请检查位置和预算。'}catch(e){$('#msg').textContent='连接失败：'+e.message}finally{busy=false}}
+board.onclick=e=>{const rect=board.getBoundingClientRect();const x=Math.floor(((e.clientX-rect.left)*board.naturalWidth/rect.width-42)/54),y=Math.floor(((e.clientY-rect.top)*board.naturalHeight/rect.height-121)/54);if(x<0||x>=13||y<0||y>=8)return;const k=kind.value;act(k==='inspect'?{op:k,x,y}:{op:'edit',edits:[k==='remove'?[x,y,k]:[x,y,k,$('#facing').value]]})};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>act({op:'step',ticks:Number(b.dataset.n)}));$('#test').onclick=()=>act({op:'test'});$('#new').onclick=()=>{if(confirm('清空当前产线？'))act({op:'new'})};act({op:'observe'});
+</script></html>

@@ -1,0 +1,38 @@
+{
+  "fast": {
+    "passed": true,
+    "correct": [
+      30,
+      30,
+      30
+    ],
+    "wrong": [
+      0,
+      0,
+      0
+    ],
+    "cost": 58,
+    "devices": 19,
+    "good_per_100_ticks": 50.0,
+    "good_per_100_ticks_per_cost": 0.8621,
+    "first_good": 11
+  },
+  "standard": {
+    "passed": true,
+    "correct": [
+      10,
+      10,
+      10
+    ],
+    "wrong": [
+      0,
+      0,
+      0
+    ],
+    "cost": 46,
+    "devices": 19,
+    "good_per_100_ticks": 16.667,
+    "good_per_100_ticks_per_cost": 0.3623,
+    "first_good": 15
+  }
+}

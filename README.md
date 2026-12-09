@@ -1,0 +1,61 @@
+# Shape Factory Bench · 图形工厂 Agent 测评
+
+Agent 观察工厂截图，放置和转向设备，把原料加工为订单要求的零件。地图、订单、设备状态及验收结果通过 PNG 提供。评分器逐拍模拟实际产出，记录正确品、错品、建造成本和生产效率。当前题库共 **7 题**。
+
+## 题目目录
+
+| 编号 | 任务 | 验收重点 | 初始地图 |
+| --- | --- | --- | --- |
+| B01 | 将原色右半圆转弯送往交付口 | 侧面接料，物流转向后保持零件姿态 | [查看](basics/validation/B01/initial.png) |
+| B02 | 把原色方块切成左半方块 | 固定切割轴与设备出口方向 | [查看](basics/validation/B02/initial.png) |
+| B03 | 把左上四分之一蓝圆旋转到右上 | 区分传送方向与零件自身旋转 | [查看](basics/validation/B03/initial.png) |
+| B04 | 将原色整方块染蓝并交付 | 颜色选择与涂装节拍 | [查看](basics/validation/B04/initial.png) |
+| B05 | 拼出左半原色圆、右半红色方块的单层产品 | 双路进料与互补象限拼合 | [查看](basics/validation/B05/initial.png) |
+| B06 | 以蓝圆打底，在右上叠一块红色方块 | 后方进底料、左侧进顶料 | [查看](basics/validation/B06/initial.png) |
+| split-crown-01 | 从三路原料制造双层零件，顶层仅保留右上蓝色星形象限 | 多步加工、空间布线、成本与稳定产量 | [查看](initial.png) |
+
+**基础题**共用 6 点建造预算，每题最多放置一台设备。预热 8 拍后连续测两个 18 拍窗口，每窗至少 3 件正确品且零错品。逐关枚举全部合法布局，每关恰好一种通过。[题目与逐题基线](basics/README.md) · [地图配置](basic_levels.json) · [枚举验收](basic_check.py)
+
+**综合题**在 13 × 8 的地图上建线，预算为 65。底层左半是原色方块，右半是红色圆片。顶层是蓝色星形的右上象限。预热 40 拍后连续测三个 60 拍窗口，每窗至少 7 件正确品且零错品。普通涂装参考线成本 46，每窗交付 10 件；快速涂装参考线成本 58，每窗交付 30 件。[完整规则](agent_rules.md) · [地图配置](level.json) · [参考布局与计分](reference_results.json)
+
+## 本地试玩
+
+**Windows 快速启动。** 下载并解压仓库，或使用 Git 克隆。装好 Python 3.10 或更高版本并将其加入 PATH 后，双击 [play.cmd](play.cmd)，按 1–6 选择基础关，按 7 选择综合关。脚本首次启动时在仓库中建立虚拟环境并安装 Pillow，之后可离线试玩。本地游戏由浏览器连接到本机模拟器，无需模型 API 或 Node.js。关闭启动窗口即可停服。
+
+**命令行启动。** Windows、macOS 和 Linux 均可在仓库根目录运行以下命令。原实验使用 Python 3.14 和 Pillow 12.2.0。第一组命令打开基础关 B01，第二组打开综合关。
+
+```sh
+python -m pip install -r requirements.txt
+python basics.py play B01
+```
+
+```sh
+python play.py
+```
+
+浏览器内选择设备和出口方向后点击格子放置。可推进时间观察物流，也可点击“冷启动验收”查看独立试车结果。将 B01 换成 B02 至 B06 即可切换基础题。
+
+## 基线与执行证据
+
+Pi 1.8.0 搭配 DeepSeek Flash（high），每题独立运行一次。基础题首次完整摆放通过 **4/6**，修改并提交后通过 **6/6**。综合题建成了稳定产线，三个窗口均为 0 件正确品、10 件错品；最终产品的蓝色顶层多出一个象限。[基础题逐帧回放索引](basics/README.md) · [综合题轨迹和错误分析](runs/20261209T032241573500Z/REPORT.md)
+
+每个运行目录含动作记录、实际返回的 PNG、提交布局及结果。下载仓库后可用浏览器打开对应的 `replay.html` 逐帧回放。在 GitHub 网页中也可直接打开 PNG 和动作记录。以下命令运行模拟器测试、枚举一道基础题，以及从已保存的综合题动作重算得分，均可离线执行。
+
+```sh
+python test_factory.py
+python basics.py check B02
+python judge.py runs/20261209T032241573500Z/actions.jsonl
+```
+
+## 接入 Agent
+
+默认的 `python session.py` 提供综合题的标准输入输出接口。每行输入一个 JSON 动作，响应含通用回执、MIME 类型和 Base64 编码的 PNG。支持 `observe`、`inspect`、`edit`、`step`、`test`、`reset`、`submit`。仅把画面与回执传给参测模型。模型可见的设备规则随关卡提供。[基础规则](basics/rules.md) · [综合规则](agent_rules.md) · [Pi 适配器](pi-extension.mjs)
+
+运行原基线需要 Node.js 22.19.0 或更高版本，并在当前终端配置环境变量 `DEEPSEEK_API_KEY`。在仓库根目录执行 `npm ci` 安装锁定版本的 Pi，再运行下列命令之一：
+
+```sh
+python basics.py run B01
+python pilot.py
+```
+
+基础题新轨迹写入 `basics/runs/<关卡>/<运行编号>/`，综合题写入 `runs/<运行编号>/`。
