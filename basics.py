@@ -1,21 +1,17 @@
 """Run a one-device lesson with the same human console, Pi pilot or offline judge."""
 import argparse
-import json
 import os
 import subprocess
 import sys
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent
+from task_catalog import BASICS, ROOT, lesson_name
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    ids = json.loads((ROOT / "basic_levels.json").read_text())
     for name in ("play", "run", "judge", "check", "audit"):
         p = commands.add_parser(name)
-        p.add_argument("lesson", choices=list(ids))
+        p.add_argument("lesson", type=lesson_name, choices=BASICS, metavar="ID_OR_NAME")
         if name == "judge":
             p.add_argument("trace")
         if name == "audit":

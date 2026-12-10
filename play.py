@@ -2,7 +2,7 @@
 import argparse,json,os,threading,webbrowser
 from http.server import BaseHTTPRequestHandler,HTTPServer
 from urllib.parse import urlsplit
-from task_catalog import ROOT,TASKS,ADVANCED,ORIGINAL,rules_for
+from task_catalog import ROOT,TASKS,LAYER_TASKS,REPAIRS,ORIGINAL,lesson_name,rules_for,task_id
 
 class Handler(BaseHTTPRequestHandler):
     def send_body(self,status,mime,data):
@@ -14,11 +14,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_body(200,'text/plain; charset=utf-8',rules_for(self.server.lesson).encode())
         if self.path!='/':return self.send_error(404)
         html=(ROOT/'index.html').read_text('utf8')
+        html=html.replace('图形工厂 · 工厂控制台', f'{task_id(self.server.lesson)} · 图形工厂')
         extra={}
-        if self.server.lesson in ADVANCED:
+        if self.server.lesson in LAYER_TASKS:
             for name,cn in [('cyan','青色'),('yellow','黄色'),('white','白色')]:
                 extra[name]=cn+'涂装机';extra[name+'_fast']='快速'+cn+'涂装机'
-        settings=dict(width=LEVEL['width'],height=LEVEL['height'],extra=extra)
+        settings=dict(width=LEVEL['width'],height=LEVEL['height'],extra=extra,repair=self.server.lesson in REPAIRS)
         html=html.replace('/*factory-settings*/{width:13,height:8,extra:{}}',json.dumps(settings))
         self.send_body(200,'text/html; charset=utf-8',html.encode())
     def do_POST(self):
@@ -39,7 +40,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=0);parser.add_argument('--no-browser',action='store_true')
-    parser.add_argument('--level',choices=TASKS,default=os.environ.get('FACTORY_LESSON') or ORIGINAL)
+    parser.add_argument('--level',type=lesson_name,choices=TASKS,metavar='ID_OR_NAME',default=os.environ.get('FACTORY_LESSON') or ORIGINAL)
     args=parser.parse_args()
     os.environ['FACTORY_LESSON']='' if args.level==ORIGINAL else args.level
     from engine import LEVEL

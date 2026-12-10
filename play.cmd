@@ -17,19 +17,14 @@ if errorlevel 1 (
   "%game_python%" -m pip install -r requirements.txt
   if errorlevel 1 goto failed
 )
-echo 1 Belt   2 Cut   3 Rotate   4 Paint   5 Fuse   6 Stack   7 Split Crown
-echo 8 Shapez 23   9 Shapez 24
-choice /c 123456789 /n /m "Choose a level [1-9]: "
+echo [1] SF-001 Belt    [2] SF-002 Cut      [3] SF-003 Rotate
+echo [4] SF-004 Paint   [5] SF-005 Fuse     [6] SF-006 Stack
+echo [7] SF-007 Split Crown   [8] SF-008 Shapez 23   [9] SF-009 Shapez 24
+echo [R] SF-010 Shift Change (repair)
+choice /c 123456789R /n /m "Choose a level [1-9/R]: "
 set "level=%errorlevel%"
-if "%level%"=="9" (
-  "%game_python%" play.py --level shapez-24
-) else if "%level%"=="8" (
-  "%game_python%" play.py --level shapez-23
-) else if "%level%"=="7" (
-  "%game_python%" play.py
-) else (
-  "%game_python%" basics.py play B0%level%
-)
+set "number=00%level%"
+"%game_python%" play.py --level SF-%number:~-3%
 if errorlevel 1 goto failed
 exit /b 0
 

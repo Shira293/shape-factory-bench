@@ -1,0 +1,327 @@
+{
+  "as_saved": {
+    "score": {
+      "passed": false,
+      "correct": [
+        10,
+        10,
+        10
+      ],
+      "wrong": [
+        30,
+        30,
+        30
+      ],
+      "cost": 225,
+      "devices": 72,
+      "good_per_100_ticks": 16.667,
+      "good_per_100_ticks_per_cost": 0.0741,
+      "first_good": 17,
+      "changed_cells": 0
+    },
+    "sample": [
+      219,
+      "CcSyCcSy:RyCcRyCc:SwRcSwRc"
+    ]
+  },
+  "alignment": {
+    "score": {
+      "passed": false,
+      "correct": [
+        10,
+        10,
+        10
+      ],
+      "wrong": [
+        30,
+        30,
+        30
+      ],
+      "cost": 224,
+      "devices": 72,
+      "good_per_100_ticks": 16.667,
+      "good_per_100_ticks_per_cost": 0.0744,
+      "first_good": 17,
+      "changed_cells": 1
+    },
+    "sample": [
+      219,
+      "SyCcSyCc:CcRyCcRy:SwRcSwRc"
+    ]
+  },
+  "paint": {
+    "score": {
+      "passed": false,
+      "correct": [
+        10,
+        10,
+        10
+      ],
+      "wrong": [
+        30,
+        30,
+        30
+      ],
+      "cost": 225,
+      "devices": 72,
+      "good_per_100_ticks": 16.667,
+      "good_per_100_ticks_per_cost": 0.0741,
+      "first_good": 17,
+      "changed_cells": 1
+    },
+    "sample": [
+      219,
+      "CcSyCcSy:RyCcRyCc:SyRcSyRc"
+    ]
+  },
+  "speed": {
+    "score": {
+      "passed": false,
+      "correct": [
+        30,
+        30,
+        30
+      ],
+      "wrong": [
+        30,
+        30,
+        30
+      ],
+      "cost": 231,
+      "devices": 72,
+      "good_per_100_ticks": 50.0,
+      "good_per_100_ticks_per_cost": 0.2165,
+      "first_good": 17,
+      "changed_cells": 1
+    },
+    "sample": [
+      219,
+      "SyCcSyCc:CcRyCcRy:SyRcSyRc"
+    ]
+  },
+  "alignment+paint": {
+    "score": {
+      "passed": false,
+      "correct": [
+        40,
+        40,
+        40
+      ],
+      "wrong": [
+        0,
+        0,
+        0
+      ],
+      "cost": 224,
+      "devices": 72,
+      "good_per_100_ticks": 66.667,
+      "good_per_100_ticks_per_cost": 0.2976,
+      "first_good": 17,
+      "changed_cells": 2
+    },
+    "sample": [
+      219,
+      "SyCcSyCc:CcRyCcRy:SyRcSyRc"
+    ]
+  },
+  "alignment+speed": {
+    "score": {
+      "passed": false,
+      "correct": [
+        30,
+        30,
+        30
+      ],
+      "wrong": [
+        30,
+        30,
+        30
+      ],
+      "cost": 230,
+      "devices": 72,
+      "good_per_100_ticks": 50.0,
+      "good_per_100_ticks_per_cost": 0.2174,
+      "first_good": 17,
+      "changed_cells": 2
+    },
+    "sample": [
+      219,
+      "SyCcSyCc:CcRyCcRy:SyRcSyRc"
+    ]
+  },
+  "paint+speed": {
+    "score": {
+      "passed": false,
+      "correct": [
+        30,
+        30,
+        30
+      ],
+      "wrong": [
+        30,
+        30,
+        30
+      ],
+      "cost": 231,
+      "devices": 72,
+      "good_per_100_ticks": 50.0,
+      "good_per_100_ticks_per_cost": 0.2165,
+      "first_good": 17,
+      "changed_cells": 2
+    },
+    "sample": [
+      219,
+      "SyCcSyCc:CcRyCcRy:SyRcSyRc"
+    ]
+  },
+  "alignment+paint+speed": {
+    "score": {
+      "passed": true,
+      "correct": [
+        60,
+        60,
+        60
+      ],
+      "wrong": [
+        0,
+        0,
+        0
+      ],
+      "cost": 230,
+      "devices": 72,
+      "good_per_100_ticks": 100.0,
+      "good_per_100_ticks_per_cost": 0.4348,
+      "first_good": 17,
+      "changed_cells": 3
+    },
+    "sample": [
+      219,
+      "SyCcSyCc:CcRyCcRy:SyRcSyRc"
+    ]
+  },
+  "west_inlet_disconnected": {
+    "score": {
+      "passed": false,
+      "correct": [
+        10,
+        10,
+        10
+      ],
+      "wrong": [
+        0,
+        0,
+        0
+      ],
+      "cost": 224,
+      "devices": 71,
+      "good_per_100_ticks": 16.667,
+      "good_per_100_ticks_per_cost": 0.0744,
+      "first_good": 17,
+      "changed_cells": 1
+    },
+    "sample": [
+      215,
+      "SyCcSyCc:CcRyCcRy:SyRcSyRc"
+    ]
+  },
+  "north_inlet_disconnected": {
+    "score": {
+      "passed": false,
+      "correct": [
+        0,
+        0,
+        0
+      ],
+      "wrong": [
+        30,
+        30,
+        30
+      ],
+      "cost": 224,
+      "devices": 71,
+      "good_per_100_ticks": 0.0,
+      "good_per_100_ticks_per_cost": 0.0,
+      "first_good": null,
+      "changed_cells": 1
+    },
+    "sample": [
+      219,
+      "CcSyCcSy:RyCcRyCc:SwRcSwRc"
+    ]
+  },
+  "alternative_alignment": {
+    "score": {
+      "passed": true,
+      "correct": [
+        60,
+        60,
+        60
+      ],
+      "wrong": [
+        0,
+        0,
+        0
+      ],
+      "cost": 232,
+      "devices": 72,
+      "good_per_100_ticks": 100.0,
+      "good_per_100_ticks_per_cost": 0.431,
+      "first_good": 17,
+      "changed_cells": 3
+    },
+    "sample": [
+      219,
+      "SyCcSyCc:CcRyCcRy:SyRcSyRc"
+    ]
+  },
+  "four_changed_cells": {
+    "score": {
+      "passed": true,
+      "correct": [
+        60,
+        60,
+        60
+      ],
+      "wrong": [
+        0,
+        0,
+        0
+      ],
+      "cost": 231,
+      "devices": 73,
+      "good_per_100_ticks": 100.0,
+      "good_per_100_ticks_per_cost": 0.4329,
+      "first_good": 17,
+      "changed_cells": 4
+    },
+    "sample": [
+      219,
+      "SyCcSyCc:CcRyCcRy:SyRcSyRc"
+    ]
+  },
+  "five_changed_cells": {
+    "score": {
+      "passed": false,
+      "correct": [
+        60,
+        60,
+        60
+      ],
+      "wrong": [
+        0,
+        0,
+        0
+      ],
+      "cost": 232,
+      "devices": 74,
+      "good_per_100_ticks": 100.0,
+      "good_per_100_ticks_per_cost": 0.431,
+      "first_good": 17,
+      "changed_cells": 5
+    },
+    "sample": [
+      219,
+      "SyCcSyCc:CcRyCcRy:SyRcSyRc"
+    ]
+  }
+}

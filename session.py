@@ -5,7 +5,7 @@ from render import frame
 
 class Session:
     def __init__(self, layer_view=True):
-        self.game=Factory();self.closed=False;self.actions=[]
+        self.game=Factory.start_session();self.closed=False;self.actions=[]
         self.layer_view = layer_view
 
     def act(self,req):
@@ -17,13 +17,19 @@ class Session:
                 op=req.get('op')
                 if op=='edit':self.game.edit(req['edits'])
                 elif op=='step':self.game.advance(req['ticks'])
-                elif op=='reset':self.game=Factory()
+                elif op=='reset':self.game=Factory.start_session()
                 elif op=='inspect':
                     x,y=req['x'],req['y']
                     if type(x)!=int or type(y)!=int or not(0<=x<LEVEL['width'] and 0<=y<LEVEL['height']):raise ValueError()
                     focus=x,y
                 elif op=='test':report,sample=self.game.cold_test()
-                elif op=='submit':self.closed=True
+                elif op=='submit':
+                    if 'saved_layout' in LEVEL and not (isinstance(req.get('diagnosis'),str) and req['diagnosis'].strip()):
+                        notice='Submission requires a written diagnosis'
+                    else:
+                        if 'saved_layout' in LEVEL:
+                            report,sample=self.game.cold_test()
+                        self.closed=True
                 elif op!='observe':raise ValueError()
             except (KeyError,TypeError,ValueError):
                 notice='Action rejected; no change'

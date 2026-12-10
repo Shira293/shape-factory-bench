@@ -2,11 +2,11 @@
 import io,math
 from PIL import Image,ImageDraw,ImageFont
 from engine import LEVEL,DIR,LESSON
-from task_catalog import ADVANCED
+from task_catalog import LAYER_TASKS
 
 BG='#101923';PANEL='#1d2c39';INK='#eff5fa';MUTED='#a7bac8'
 COLORS={'r':'#ff696d','b':'#61adff','u':'#d7dfe6'}
-if LESSON in ADVANCED:
+if LESSON in LAYER_TASKS:
     COLORS.update(u='#9daab6',w='#ffffff',c='#36dbd4',y='#f7d54d')
 CELL=54;OX=42;OY=121
 LABELS={'belt':'BELT','cut':'CUT','turn':'CW','red':'RED','blue':'BLUE',
@@ -97,7 +97,7 @@ def frame(f,focus=None,report=None,sample=None,*,layer_view=True):
     width=OX+CELL*LEVEL['width']+20
     img=Image.new('RGB',(width,OY+CELL*LEVEL['height']+36),BG)
     d=ImageDraw.Draw(img);target=LEVEL['target']
-    advanced=LESSON in ADVANCED
+    advanced=LESSON in LAYER_TASKS
     expanded = advanced and layer_view
     label(d,(16,10),'ORDER' if advanced else f'BASIC  {LESSON}' if LESSON else 'SPLIT CROWN',23)
     if advanced:
@@ -124,6 +124,8 @@ def frame(f,focus=None,report=None,sample=None,*,layer_view=True):
     label(d,(info_x,15),f'{tick_label}  {f.tick:04d}',18);label(d,(info_x,43),f'BUILD  {f.cost} / {LEVEL["budget"]}',16,MUTED)
     good=sum(part==target for _,part in f.deliveries)
     label(d,(info_x,68),f'GOOD {good}   WRONG {len(f.deliveries)-good}',13,MUTED)
+    if 'max_changed_cells' in LEVEL:
+        label(d,(565,89),f"EDITED {f.changed_cells()} / {LEVEL['max_changed_cells']} cells",12)
     if f.deliveries:
         icon(d,width-41,45,f.deliveries[-1][1],18)
         label(d,(width-41,76),'LAST',10,MUTED,'mm')

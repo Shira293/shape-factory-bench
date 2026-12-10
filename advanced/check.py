@@ -8,7 +8,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
-from task_catalog import ADVANCED, rules_for
+from task_catalog import ADVANCED, lesson_name, rules_for
 
 
 def check(name):
@@ -64,4 +64,4 @@ if __name__=="__main__":
         for name in ADVANCED:
             subprocess.run([sys.executable,__file__,name],check=True)
     else:
-        check(sys.argv[1])
+        check(lesson_name(sys.argv[1]))

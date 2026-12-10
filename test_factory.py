@@ -1,9 +1,19 @@
 import base64,json,unittest
 from engine import ROOT,Factory,process
 from session import Session
+from task_catalog import TASKS, TASK_NAMES, load_level, rules_for, task_id
 from judge import replay
 
 class FactoryTests(unittest.TestCase):
+    def test_numbered_catalog(self):
+        self.assertCountEqual(TASK_NAMES.values(), TASKS)
+        for identifier, name in TASK_NAMES.items():
+            with self.subTest(identifier=identifier):
+                self.assertRegex(identifier, r'^SF-[0-9]{3}$')
+                self.assertEqual(identifier, task_id(name))
+                self.assertEqual(load_level(identifier), load_level(name))
+                self.assertEqual(rules_for(identifier), rules_for(name))
+
     def ref(self,name):
         f=Factory();f.edit(json.loads((ROOT/'references'/name).read_text()));return f
 

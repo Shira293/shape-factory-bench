@@ -1,4 +1,5 @@
 {
+  "task_id": "SF-002",
   "model": "deepseek-flash",
   "agent": "Pi 1.8.0",
   "thinking": "high",

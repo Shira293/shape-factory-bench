@@ -2,7 +2,7 @@ import os,sys,shutil,tempfile,json,subprocess,time
 from datetime import datetime,timezone
 from pathlib import Path
 from engine import ROOT,LESSON
-from task_catalog import ADVANCED, rules_for
+from task_catalog import ADVANCED, REPAIRS, rules_for, task_id
 from judge import replay
 from replay_view import write_view
 
@@ -15,9 +15,11 @@ def main():
     if not node or not (pi/'dist/bundle/cli.js').is_file():
         sys.exit('Install Node.js >=22.19.0 and run npm ci in the repository root.')
     run_root=ROOT/('advanced' if LESSON in ADVANCED else 'basics')/'runs'/LESSON if LESSON else ROOT/'runs'
+    if LESSON in REPAIRS:
+        run_root=REPAIRS[LESSON]/'runs'
     out=run_root/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ');out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as temp:
-        env=dict(os.environ,DEEPSEEK_API_KEY=key,PI_OFFLINE='1',PI_CODING_AGENT_DIR=temp,FACTORY_PY=sys.executable,FACTORY_RUN=str(out))
+        env=dict(os.environ,DEEPSEEK_API_KEY=key,PI_OFFLINE='1',PI_CODING_AGENT_DIR=temp,FACTORY_PY=sys.executable,FACTORY_RUN=str(out),FACTORY_LESSON=LESSON)
         cmd=[node,str(pi/'dist/bundle/cli.js'),'--mode','json','--no-session','--no-context-files',
              '--no-mcp','--no-extensions','--no-skills','--no-prompt-templates','--no-themes','-e',str(ROOT/'pi-extension.mjs'),
              '--provider','deepseek','--model','deepseek-flash','--thinking','high','--tools','factory',
@@ -44,6 +46,7 @@ def main():
          'actions':len(records),'requests_with_inline_images':sum(r['inline']>0 for r in reqs),'stop':messages[-1]['stop'] if messages else None,
          'exit':proc.returncode,'error':('Wall-clock limit' if proc.returncode==124 else
                     messages[-1]['error'] if messages else proc.stderr.decode('utf8',errors='replace')[-500:])}
+    res['task_id']=task_id(LESSON)
     if LESSON:res['lesson']=LESSON
     for name,v in [('result',res),('blueprint',game.blueprint()),('messages',messages)]:
         (out/(name+'.json')).write_text(json.dumps(v,ensure_ascii=False,indent=2).replace(key,'[redacted]'),'utf8')

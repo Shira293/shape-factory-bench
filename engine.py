@@ -1,17 +1,20 @@
 """Deterministic grid factory. Tick reads previous outputs, routes them, then starts jobs."""
 import os
 from collections import Counter
-from task_catalog import ROOT, ADVANCED, load_level
+from task_catalog import ROOT, LAYER_TASKS, ORIGINAL, lesson_name, load_level
 
-LESSON = os.environ.get('FACTORY_LESSON', '')
+LESSON = lesson_name(os.environ.get('FACTORY_LESSON', ''))
+if LESSON == ORIGINAL:
+    LESSON = ''
 LEVEL = load_level(LESSON)
+SAVED_LAYOUT = {(x,y):(kind,direction) for x,y,kind,direction in LEVEL.get('saved_layout', [])}
 DIR = {'N':(0,-1),'E':(1,0),'S':(0,1),'W':(-1,0)}
 # price, processing delay; inputs are integral parts, not pre-rendered sprites.
 SPECS = {'belt':(1,1),'turn':(2,1),'cut':(3,1),'red':(4,6),'blue':(4,6),
          'red_fast':(10,2),'blue_fast':(10,2),'fuse':(5,1),'stack':(6,1)}
 DOUBLE = {'fuse','stack'}
 INKS = {'red':'r','blue':'b','cyan':'c','yellow':'y','white':'w'}
-if LESSON in ADVANCED:
+if LESSON in LAYER_TASKS:
     for color in ('cyan','yellow','white'):
         SPECS[color] = (4,6)
         SPECS[color+'_fast'] = (10,2)
@@ -41,7 +44,7 @@ def process(kind, parts):
 
 class Factory:
     def __init__(self,layout=None):
-        self.layout=dict(layout or {})
+        self.layout=dict(SAVED_LAYOUT if layout is None else layout)
         self.sources={(x,y):(direction,part) for x,y,direction,part in LEVEL['sources']}
         self.hub=tuple(LEVEL['hub'])
         self.fixed=set(self.sources)|{self.hub}|set(map(tuple,LEVEL['rocks']))
@@ -56,6 +59,17 @@ class Factory:
 
     def blueprint(self):
         return [[x,y,k,d] for (x,y),(k,d) in sorted(self.layout.items())]
+
+    @classmethod
+    def start_session(cls):
+        game = cls()
+        if 'save_tick' in LEVEL:
+            game.advance(LEVEL['save_tick'])
+        return game
+
+    def changed_cells(self):
+        return sum(self.layout.get(cell) != SAVED_LAYOUT.get(cell)
+                   for cell in self.layout.keys() | SAVED_LAYOUT.keys())
 
     def edit(self,edits):
         if not isinstance(edits,list) or len(edits)>104: raise ValueError('Use a list of at most 104 edits')
@@ -128,6 +142,9 @@ class Factory:
                     cost=self.cost,devices=len(self.layout),good_per_100_ticks=round(rate*100,3),
                     good_per_100_ticks_per_cost=round(rate*100/self.cost,4) if self.cost else 0,
                     first_good=next((t for t,p in run.deliveries if p==LEVEL['target']),None))
+        if 'max_changed_cells' in LEVEL:
+            score['changed_cells'] = self.changed_cells()
+            score['passed'] = score['passed'] and score['changed_cells'] <= LEVEL['max_changed_cells']
         sample = run.deliveries[-1] if run.deliveries and run.deliveries[-1][0] > warm else None
         return score, sample
 
