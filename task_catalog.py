@@ -1,13 +1,14 @@
 """Names and public rules shared by the simulator and evaluation entry points."""
 import json
 from pathlib import Path
+from upgrades.overflow import ORDER as OVERFLOW, load_overflow
 
 ROOT = Path(__file__).resolve().parent
 ORIGINAL = "split-crown-01"
 BASICS = json.loads((ROOT/"basic_levels.json").read_text())
 ADVANCED = json.loads((ROOT/"advanced/levels.json").read_text())
 REPAIRS = {"shift-change": ROOT/"repairs/shift-change"}
-LAYER_TASKS = (*ADVANCED, *REPAIRS)
+LAYER_TASKS = (*ADVANCED, *REPAIRS, OVERFLOW)
 TASKS = [*BASICS, ORIGINAL, *LAYER_TASKS]
 TASK_NAMES = json.loads((ROOT/"task_ids.json").read_text("utf8"))
 TASK_IDS = {name: identifier for identifier, name in TASK_NAMES.items()}
@@ -24,6 +25,8 @@ def task_id(value):
 
 def load_level(name):
     name = lesson_name(name)
+    if name == OVERFLOW:
+        return load_overflow()
     if name in REPAIRS:
         folder = REPAIRS[name]
         level = json.loads((folder/"level.json").read_text("utf8"))
@@ -42,6 +45,8 @@ def load_level(name):
 
 def rules_for(name, layer_view=True):
     name = lesson_name(name)
+    if name == OVERFLOW:
+        return (ROOT/"upgrades/overflow-task.md").read_text("utf8")
     if name in REPAIRS:
         return (REPAIRS[name]/"task.md").read_text("utf8")
     if name in ADVANCED:

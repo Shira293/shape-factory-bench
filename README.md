@@ -1,6 +1,6 @@
 # Shape Factory Bench · 图形工厂 Agent 测评
 
-Agent 观察工厂截图，放置和转向设备，把原料加工为订单要求的零件。地图、订单、设备状态及验收结果通过 PNG 提供。评分器逐拍模拟实际产出，记录正确品、错品、建造成本和生产效率。当前题库共 **10 题**。
+Agent 观察工厂截图，放置和转向设备，把原料加工为订单要求的零件。地图、订单、设备状态及验收结果通过 PNG 提供。评分器逐拍模拟实际产出，记录正确品、错品、建造成本和生产效率。当前仓库已发布 **11 题**。
 
 ## 题目目录
 
@@ -18,6 +18,11 @@ Agent 观察工厂截图，放置和转向设备，把原料加工为订单要�
 | SF-008 | shapez-23 | 三层青色圆片与黄色星形交错装配 | 对角象限、交替朝向、双次叠层 | [查看](advanced/validation/shapez-23/initial.png) |
 | SF-009 | shapez-24 | 四层双色星形订单 | 多线进料、异色对角星形、四层顺序 | [查看](advanced/validation/shapez-24/initial.png) |
 | SF-010 | shift-change | **夜班交接**：接手夜班的运行存档，诊断混合交货并局部修复产线 | 多线故障定位、质量与节拍、诊断证据 | [存档截图](repairs/shift-change/initial.png) |
+| SF-013 | overflow-contract | 双线质检技改，六台设备选两台 | 汇流优先级、错品溯源、零缺陷产量优化 | [查看](upgrades/SF-013.png) |
+
+SF-011、SF-012 已分配给年度技改配对关卡。SF-013 可用 `python play.py --level SF-013` 或 Windows 菜单 Q 启动。
+
+[SF-013 公开题面](upgrades/overflow-task.md) · [逐项验收与四次盲测](upgrades/overflow-study.md)。下载仓库后用浏览器打开各次运行的 `replay.html` 可逐帧回看。
 
 **维修题**可在 Windows 启动菜单按 R，或运行 `python play.py --level SF-010`。参测 Agent 只接收公开题面和游戏截图。该题同时验收产线并收集书面诊断。[公开题面](repairs/shift-change/task.md) · [出题方验收说明](repairs/shift-change/validation.md)
 

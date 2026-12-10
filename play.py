@@ -20,6 +20,9 @@ class Handler(BaseHTTPRequestHandler):
             for name,cn in [('cyan','青色'),('yellow','黄色'),('white','白色')]:
                 extra[name]=cn+'涂装机';extra[name+'_fast']='快速'+cn+'涂装机'
         settings=dict(width=LEVEL['width'],height=LEVEL['height'],extra=extra,repair=self.server.lesson in REPAIRS)
+        if 'upgrade_sites' in LEVEL:
+            settings['sites']=LEVEL['upgrade_sites']
+            settings['upgradeCount']=LEVEL.get('upgrade_count',1)
         html=html.replace('/*factory-settings*/{width:13,height:8,extra:{}}',json.dumps(settings))
         self.send_body(200,'text/html; charset=utf-8',html.encode())
     def do_POST(self):
